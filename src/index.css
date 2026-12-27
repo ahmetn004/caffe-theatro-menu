@@ -1,0 +1,34 @@
+html,body,#root{height:100%}
+body{margin:0;background:#16191a}
+a{color:#e2ba94}a:hover{color:#f0cda9}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .14s cubic-bezier(.23,1,.32,1),background-color .2s ease,opacity .2s ease}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid #f3f1ec;outline-offset:2px}
+img{-webkit-user-drag:none;user-select:none}
+.x{scrollbar-width:none}.x::-webkit-scrollbar{display:none}
+.clip{position:absolute;inset:0;pointer-events:none;transition:clip-path .32s cubic-bezier(.77,0,.175,1)}
+.board{border-radius:50%;background:radial-gradient(circle closest-side,#8e1f2b 0 5.6%,#14594a 6% 11.3%,transparent 11.8%),repeating-conic-gradient(from -9deg,#161918 0 18deg,#d9cdb8 18deg 36deg)}
+.ring{position:absolute;border-radius:50%;background:repeating-conic-gradient(from -9deg,#8e1f2b 0 18deg,#14594a 18deg 36deg);-webkit-mask:radial-gradient(closest-side,transparent 91%,#000 92%);mask:radial-gradient(closest-side,transparent 91%,#000 92%)}
+@keyframes hit{from{transform:translate(70px,120px) scale(2.4);opacity:0}}
+@keyframes hitB{from{transform:translate(70px,120px) scale(2.4);opacity:0}}
+@keyframes calm{from{opacity:.2}}
+@keyframes rise{from{transform:translateY(18px);opacity:0}}
+@keyframes deal{from{transform:translateX(90px);opacity:0}}
+@keyframes left{from{transform:none}}
+@keyframes right{from{transform:none}}
+@keyframes inL{from{transform:translateX(-300px);opacity:0}}
+@keyframes inR{from{transform:translateX(300px);opacity:0}}
+@keyframes ring{from{transform:scale(.55);opacity:0}}
+@keyframes write{from{clip-path:inset(0 100% 0 0)}}
+@keyframes puff{from{clip-path:inset(28% 0 0 0)}}
+@keyframes fly{from{transform:translate(calc(50% - 80px),calc(50dvh - 118px)) scale(2.25)}}
+@keyframes block{0%,100%{visibility:visible}}
+@keyframes open{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+@keyframes breathe{to{transform:scale(1.09)}}
+@keyframes sheen{0%,55%{transform:translateX(-140%) skewX(-16deg)}100%{transform:translateX(420%) skewX(-16deg)}}
+@keyframes neon{0%,100%{opacity:.9}42%{opacity:.62}44%{opacity:.25}46%{opacity:.8}48%{opacity:.35}51%{opacity:.9}75%{opacity:.68}}
+@keyframes aura{50%{opacity:.55;transform:scale(1.05)}}
+@keyframes gone{from{opacity:1}}
+@keyframes show{from{opacity:0}}
+@keyframes steam{50%{transform:translateY(-16px) skewX(4deg);opacity:.7}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
