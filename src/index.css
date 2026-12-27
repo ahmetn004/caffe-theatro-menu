@@ -16,14 +16,14 @@ img{-webkit-user-drag:none;user-select:none}
 @keyframes deal{from{transform:translateX(90px);opacity:0}}
 @keyframes left{from{transform:none}}
 @keyframes right{from{transform:none}}
-@keyframes inL{from{transform:translateX(-300px);opacity:0}}
-@keyframes inR{from{transform:translateX(300px);opacity:0}}
-@keyframes ring{from{transform:scale(.55);opacity:0}}
+@keyframes inL{from{transform:translateX(-260px);opacity:0}}
+@keyframes inR{from{transform:translateX(260px);opacity:0}}
+@keyframes ring{from{transform:scale(.78);opacity:0}}
 @keyframes write{from{clip-path:inset(0 100% 0 0)}}
-@keyframes puff{from{clip-path:inset(28% 0 0 0)}}
+@keyframes puff{from{clip-path:inset(28% 0 0 0);transform:translateY(5px);opacity:0}}
 @keyframes fly{from{transform:translate(calc(50% - 80px),calc(50dvh - 118px)) scale(2.25)}}
 @keyframes block{0%,100%{visibility:visible}}
-@keyframes open{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+@keyframes settle{from{transform:scale(1.07)}}
 @keyframes breathe{to{transform:scale(1.09)}}
 @keyframes sheen{0%,55%{transform:translateX(-140%) skewX(-16deg)}100%{transform:translateX(420%) skewX(-16deg)}}
 @keyframes neon{0%,100%{opacity:.9}42%{opacity:.62}44%{opacity:.25}46%{opacity:.8}48%{opacity:.35}51%{opacity:.9}75%{opacity:.68}}
