@@ -5,7 +5,7 @@ export default class Meni extends React.Component {
   menu = menu;
   dr = dr;
   txt = txt;
-  state = { cat: 0, item: 0, game: 'bil', lang: 'bs', nBil: 1, nPik: 1, picks: ['kafa', 'kafa'], potted: 0, shot: false, darts: [], round: 0 };
+  state = { all: false, cat: 0, item: 0, game: 'bil', lang: 'bs', nBil: 1, nPik: 1, picks: ['kafa', 'kafa'], potted: 0, shot: false, darts: [], round: 0 };
 
 
   E = 'cubic-bezier(.23,1,.32,1)';
@@ -17,6 +17,7 @@ export default class Meni extends React.Component {
   setNav = (el) => { this.nav = el; };
   setTabClip = (el) => { this.tabClip = el; };
   setPanel = (el) => { this.panel = el; };
+  setList = (el) => { this.list = el; };
   setTrack = (el) => { this.track = el; };
   still() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   smooth() { return this.still() ? 'auto' : 'smooth'; }
@@ -44,7 +45,7 @@ export default class Meni extends React.Component {
     if (!this.panel) return;
     const dx = this.still() ? 0 : dir;
     if (this.track) this.track.animate([{ transform: 'translateX(' + dx + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: this.E });
-    this.panel.querySelectorAll('[data-row]').forEach((r, i) => r.animate([{ transform: 'translateY(' + (dx ? 12 : 0) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: i * 35, easing: this.E, fill: 'backwards' }));
+    if (!this.state.all) this.panel.querySelectorAll('[data-row]').forEach((r, i) => r.animate([{ transform: 'translateY(' + (dx ? 12 : 0) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: i * 35, easing: this.E, fill: 'backwards' }));
   }
 
   // Oznaka kategorije klizi do izabranog dugmeta
@@ -54,11 +55,17 @@ export default class Meni extends React.Component {
     const c = this.tabClip, L = b.offsetLeft, T = b.offsetTop;
     c.style.clipPath = 'inset(' + T + 'px ' + (c.offsetWidth - L - b.offsetWidth) + 'px ' + (c.offsetHeight - T - b.offsetHeight) + 'px ' + L + 'px round 18px)';
   }
-  pickCat(i, jump) {
+  pickCat(i) {
+    if (this.state.all) this.setState({ all: false });
     if (i !== this.state.cat) { this.setState({ cat: i, item: 0 }); requestAnimationFrame(() => requestAnimationFrame(() => this.afterCat())); }
     const top = this.sc.querySelector('#meni').offsetTop;
-    if (jump || this.sc.scrollTop > top) this.sc.scrollTo({ top, behavior: this.smooth() });
+    if (this.sc.scrollTop > top) this.sc.scrollTo({ top, behavior: this.smooth() });
   }
+
+  // Cijeli meni: sve kategorije jedna ispod druge, od početka liste
+  toggleAll = () => this.setState((z) => ({ all: !z.all }), () => {
+    this.sc.scrollTo({ top: this.sc.querySelector('#meni').offsetTop + this.list.offsetTop - 14, behavior: this.smooth() });
+  });
 
   // Kartice se smanjuju i okreću prema položaju prsta
   onTrack = () => { cancelAnimationFrame(this.praf); this.praf = requestAnimationFrame(() => this.paintCards()); };
@@ -82,9 +89,9 @@ export default class Meni extends React.Component {
     if (!c) return;
     this.track.scrollTo({ left: c.offsetLeft - this.track.offsetLeft + 145 - this.track.clientWidth / 2, behavior: this.smooth() });
   }
-  showItem(i) {
+  showItem(i, c = this.state.cat) {
     this.jumping = true; clearTimeout(this.jt); this.jt = setTimeout(() => { this.jumping = false; this.paintCards(); }, 700);
-    this.setState({ item: i }); this.toCard(i);
+    this.setState({ cat: c, item: i }, () => this.toCard(i));
     const top = this.sc.querySelector('#meni').offsetTop;
     if (this.sc.scrollTop > top) this.sc.scrollTo({ top, behavior: this.smooth() });
   }
@@ -214,20 +221,22 @@ export default class Meni extends React.Component {
 
   renderVals() {
     const s = this.state, p = this.props, t = this.txt[s.lang], en = s.lang === 'en', L = en ? 1 : 0;
-    const cat = this.menu[s.cat], nx = (s.cat + 1) % this.menu.length, cur = cat.items[s.item] || cat.items[0];
+    const cat = this.menu[s.cat], cur = cat.items[s.item] || cat.items[0];
     const isBil = s.game === 'bil', key = isBil ? 'nBil' : 'nPik', n = s[key], unit = isBil ? (p.satBilijara ?? 420) : (p.partijaPikada ?? 60);
     const total = unit * n + s.picks.reduce((a, k) => a + this.dr[k].reg, 0), full = s.picks.length >= 9;
     const sum = s.darts.reduce((a, x) => a + x.s, 0), last = s.darts[s.darts.length - 1], said = last ? t[last.t] + (last.m ? last.m + '.' : '') : '';
     const count = (k) => s.picks.filter((x) => x === k).length;
     const slot = (i, m, r) => 'inset(0 ' + ((m - 1 - i) * 100) / m + '% 0 ' + (i * 100) / m + '% round ' + r + 'px)';
     const nm = (c) => en ? c.en : c.n;
+    const rows = (c, ci) => c.items.map((x, i) => { const on = ci === s.cat && i === s.item; return { name: en ? x.en[0] : x.n, sub: en ? x.en[1] : x.s, priceT: this.din(x.p), img: x.img, zoom: this.zoom(x), on, bg: on ? 'rgba(243,241,236,.13)' : 'rgba(243,241,236,0)', show: () => this.showItem(i, ci) }; });
     return {
       setScroller: this.setScroller, setPhoto: this.setPhoto, setLogo: this.setLogo, setNeon: this.setNeon, setNav: this.setNav, setTabClip: this.setTabClip, setPanel: this.setPanel, setTrack: this.setTrack, setCanvas: this.setCanvas, setHandle: this.setHandle,
       onScroll: this.onScroll, onTrack: this.onTrack, trackDown: this.trackDown, trackMove: this.trackMove, trackUp: this.trackUp,
       t, isBs: !en, isEn: en, setBs: () => this.setLang('bs'), setEn: () => this.setLang('en'), langClip: slot(L, 2, 23),
-      tone: cur.c || '#303334', catName: nm(cat), catNote: cat.note ? cat.note[L] : '', nextName: nm(this.menu[nx]), nextCat: () => this.pickCat(nx, true),
+      tone: cur.c || '#303334',
       tabs: this.menu.map((c, i) => ({ label: en ? c.ken || c.en : c.k || c.n, icon: c.icon, on: i === s.cat, pick: () => this.pickCat(i) })),
-      items: cat.items.map((x, i) => ({ name: en ? x.en[0] : x.n, sub: en ? x.en[1] : x.s, priceT: this.din(x.p), img: x.img, zoom: this.zoom(x), on: i === s.item, bg: i === s.item ? 'rgba(243,241,236,.13)' : 'rgba(243,241,236,0)', show: () => this.showItem(i) })),
+      items: rows(cat, s.cat), all: s.all, toggleAll: this.toggleAll, setList: this.setList,
+      lists: this.menu.map((c, i) => ({ i, c })).filter((x) => s.all || x.i === s.cat).map(({ i, c }) => ({ id: i, name: nm(c), note: c.note ? c.note[L] : '', items: rows(c, i) })),
       isBil, isPik: !isBil, segClip: slot(isBil ? 0 : 1, 2, 26), pickBil: () => this.setState({ game: 'bil', shot: isBil && s.shot, potted: isBil ? s.potted : 0 }), pickPik: () => this.setState({ game: 'pik' }),
       aimDown: this.aimDown, aimMove: this.aimMove, aimUp: this.aimUp, aimCancel: this.aimCancel, poolBtn: this.poolBtn, poolLabel: s.shot ? t.rack : t.brk,
       poolMsg: s.potted === 6 ? t.all : s.potted ? t.pot(s.potted) : t.drag,
@@ -352,33 +361,37 @@ export default class Meni extends React.Component {
                   </article>
                 ))}
               </div>
-              <div style={{ padding: "0 16px" }}>
-                <h2 style={{ margin: "4px 8px 10px", fontFamily: "Playfair, Georgia, serif", fontSize: "33px", fontWeight: "500", lineHeight: "1.1" }}>
-                  {v.catName}
-                </h2>
-                <p style={{ margin: "-4px 8px 12px", color: "#c3c9c5" }}>
-                  {v.catNote}
-                </p>
-                {v.items.map((i, iIdx) => (
-                  <button key={iIdx} type="button" data-row="1" onClick={i.show} aria-pressed={i.on} style={{ width: "100%", minHeight: "54px", padding: "7px 14px 7px 8px", borderRadius: "16px", display: "flex", alignItems: "center", gap: "12px", textAlign: "left", background: i.bg }}>
-                    <span style={{ flex: "none", width: "42px", height: "42px", borderRadius: "12px", overflow: "hidden" }}>
-                      <img src={i.img} alt="" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover", transformOrigin: "48% 56%", transform: i.zoom }} />
-                    </span>
-                    <span style={{ flex: "1 1 0", minWidth: "0", lineHeight: "1.25" }}>
-                      <span style={{ display: "block", fontSize: "17px", fontWeight: "500" }}>
-                        {i.name}
-                      </span>
-                      {i.sub && <span style={{ display: "block", fontSize: "14px", color: "#c3c9c5" }}>
-                        {i.sub}
-                      </span>}
-                    </span>
-                    <span style={{ fontWeight: "600", whiteSpace: "nowrap", color: "#f0cda9" }}>
-                      {i.priceT}
-                    </span>
-                  </button>
+              <div ref={v.setList} style={{ padding: "0 16px" }}>
+                {v.lists.map((c, cIdx) => (
+                  <div key={c.id} style={{ marginTop: cIdx ? "34px" : "0", animation: v.all ? "rise .45s cubic-bezier(.23,1,.32,1) backwards" : "none" }}>
+                    <h2 style={{ margin: "4px 8px 10px", fontFamily: "Playfair, Georgia, serif", fontSize: "33px", fontWeight: "500", lineHeight: "1.1" }}>
+                      {c.name}
+                    </h2>
+                    <p style={{ margin: "-4px 8px 12px", color: "#c3c9c5" }}>
+                      {c.note}
+                    </p>
+                    {c.items.map((i, iIdx) => (
+                      <button key={iIdx} type="button" data-row="1" onClick={i.show} aria-pressed={i.on} style={{ width: "100%", minHeight: "54px", padding: "7px 14px 7px 8px", borderRadius: "16px", display: "flex", alignItems: "center", gap: "12px", textAlign: "left", background: i.bg }}>
+                        <span style={{ flex: "none", width: "42px", height: "42px", borderRadius: "12px", overflow: "hidden" }}>
+                          <img src={i.img} alt="" loading="lazy" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover", transformOrigin: "48% 56%", transform: i.zoom }} />
+                        </span>
+                        <span style={{ flex: "1 1 0", minWidth: "0", lineHeight: "1.25" }}>
+                          <span style={{ display: "block", fontSize: "17px", fontWeight: "500" }}>
+                            {i.name}
+                          </span>
+                          {i.sub && <span style={{ display: "block", fontSize: "14px", color: "#c3c9c5" }}>
+                            {i.sub}
+                          </span>}
+                        </span>
+                        <span style={{ fontWeight: "600", whiteSpace: "nowrap", color: "#f0cda9" }}>
+                          {i.priceT}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 ))}
-                <button type="button" onClick={v.nextCat} style={{ marginTop: "14px", width: "100%", minHeight: "54px", borderRadius: "27px", background: "rgba(243,241,236,.12)", fontWeight: "600" }}>
-                  {v.t.next}{" "}{v.nextName}
+                <button type="button" onClick={v.toggleAll} aria-expanded={v.all} style={{ marginTop: "14px", width: "100%", minHeight: "54px", borderRadius: "27px", background: "rgba(243,241,236,.12)", fontWeight: "600" }}>
+                  {v.all ? v.t.hideAll : v.t.showAll}
                 </button>
               </div>
             </div>
